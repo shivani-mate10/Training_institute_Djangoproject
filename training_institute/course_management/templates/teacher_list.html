@@ -16,7 +16,7 @@
 
 
 
-</head>
+
 </head>
 
 <body>
@@ -31,13 +31,55 @@
 
 
         <div class="row">
+            <div class="col-12 py-4 d-flex justify-content-center align-items-center gap-3">
+
+                <form action="{% url 'subject_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Subjects
+                    </button>
+                </form>
+
+                <form action="{% url 'course_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Courses
+                    </button>
+                </form>
+
+                <form action="{% url 'teacher_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Teachers
+                    </button>
+                </form>
+
+                <form action="{% url 'batch_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Batch
+                    </button>
+                </form>
+
+                <form action="{% url 'student_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Students
+                    </button>
+                </form>
+
+                <form action="{% url 'enrollment_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Enrollment
+                    </button>
+                </form>
+
+            </div>
+        </div>
+
+        <div class="row">
             <div class="col-12">
                 <h2>Teachers</h2>
             </div>
         </div>
 
 
-        <div class="row">
+        <!-- <div class="row">
             <div class="col-12 py-4 d-flex align-items-center gap-3">
 
                 <form action="{% url 'subject_list' %}" method="get" class="mb-0">
@@ -59,13 +101,20 @@
 
 
             </div>
+        </div> -->
+        <div class="row">
+            <div class="col-12 py-4">
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addteacherModal">
+                    Add teacher
+                </button>
+            </div>
         </div>
 
-        <!-- <div class="row">
+        <div class="row">
             <div class="col-12 py-4 d-flex align-items-center gap-3">
-                <input type="text" id="search" placeholder="Search Course...">
+                <input type="text" id="search2" placeholder="Search Teacher...">
 
-                <select id="subjectFilter">
+                <select id="subjectFilter1">
                     <option value="">Filter by Subjects</option>
                     {% for subject in subjects %}
                     <option value="{{ subject.id }}">
@@ -75,7 +124,7 @@
                 </select>
             </div>
 
-        </div> -->
+        </div>
 
 
         <div>
@@ -88,7 +137,7 @@
             </div>
         </div>
 
-        <!-- <nav aria-label="Course pagination">
+        <nav aria-label="Course pagination">
             <ul class="pagination justify-content-center">
 
                 {% if data_per_page.has_previous %}
@@ -134,10 +183,10 @@
                 {% endif %}
 
             </ul>
-        </nav> -->
+        </nav>
 
 
-        {% for teacher, tform in teacher_forms %}
+        {% for teacher, tform in teacher_data %}
         <div class="modal fade" id="editModal{{ teacher.id }}" tabindex="-1" data-bs-focus="false">
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -160,9 +209,7 @@
                                 <select class="js-example-basic-multiple" name="subjects[]" multiple="multiple"
                                     style="width: 100%;">
                                     {% for subject in subjects %}
-                                    <option value="{{ subject.id }}" 
-                                        {% if subject in teacher.subjects.all %}
-                                        selected 
+                                    <option value="{{ subject.id }}" {% if subject in teacher.subjects.all %} selected
                                         {%endif %}>
                                         {{ subject.subject_name }}
                                     </option>
@@ -228,6 +275,10 @@
         function loadteacherTable() {
             $.ajax({
                 url: window.location.href,
+                data: {
+                    q: $("#search2").val(),
+                    subject: $("#subjectFilter1").val()
+                },
                 type: "GET",
                 headers: { "X-Requested-With": "XMLHttpRequest" },
                 success: function (response) {
@@ -315,19 +366,19 @@
             });
         });
 
-        // let timer;
+        let timer;
 
-        // $("#search").on("keyup", function () {
-        //     clearTimeout(timer);
+        $("#search2").on("keyup", function () {
+            clearTimeout(timer);
 
-        //     timer = setTimeout(function () {
-        //         loadcourseTable();
-        //     }, 300);
-        // });
+            timer = setTimeout(function () {
+                loadteacherTable();
+            }, 300);
+        });
 
-        // $("#subjectFilter").on("change", function () {
-        //     loadcourseTable();
-        // });
+        $("#subjectFilter1").on("change", function () {
+            loadteacherTable();
+        });
 
 
     </script>

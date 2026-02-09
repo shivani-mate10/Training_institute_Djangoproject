@@ -25,11 +25,11 @@
             </div>
         </div>
 
-        <div class="row">
+        <!-- <div class="row">
             <div class="col-12">
                 <h2>Subjects</h2>
             </div>
-        </div>
+        </div> -->
 
         <!-- <form action="{%url 'course_list' %}" method="get">
             <button class="text-center" type="submit">Courses</button>
@@ -45,12 +45,9 @@
         </div>
     </div> -->
 
-        <div class="row">
-            <div class="col-12 py-4 d-flex align-items-center gap-3">
 
-                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addsubjectModal">
-                    Add subject
-                </button>
+        <!-- <div class="row">
+            <div class="col-12 py-4 d-flex align-items-center gap-3">
 
                 <form action="{% url 'course_list' %}" method="get" class="mb-0">
                     <button class="btn btn-primary" type="submit">
@@ -58,13 +55,76 @@
                     </button>
                 </form>
 
-                 <form action="{% url 'teacher_list' %}" method="get" class="mb-0">
+                <form action="{% url 'teacher_list' %}" method="get" class="mb-0">
                     <button class="btn btn-primary" type="submit">
                         Teachers
                     </button>
                 </form>
 
+                <form action="{% url 'add_batch' %}" method="get" class="mb-0">
+                    <button class="btn btn-primary" type="submit">
+                        Add Batch
+                    </button>
+                </form>
 
+
+            </div>
+        </div> -->
+
+        <div class="row">
+            <div class="col-12 py-4 d-flex justify-content-center align-items-center gap-3">
+
+                 <form action="{% url 'subject_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Subjects
+                    </button>
+                </form>
+
+                <form action="{% url 'course_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Courses
+                    </button>
+                </form>
+
+                <form action="{% url 'teacher_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Teachers
+                    </button>
+                </form>
+
+                <form action="{% url 'batch_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                       Batch
+                    </button>
+                </form>
+
+                <form action="{% url 'student_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Students
+                    </button>
+                </form>
+
+                <form action="{% url 'enrollment_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Enrollment
+                    </button>
+                </form>
+
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-12">
+                <h2>Subjects</h2>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12 py-4">
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addsubjectModal">
+                    Add subject
+                </button>
             </div>
         </div>
 

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+
+
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h1>Traning Institute</h1>
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-12 py-4 d-flex justify-content-center align-items-center gap-3">
+
+                <form action="{% url 'subject_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Subjects
+                    </button>
+                </form>
+
+                <form action="{% url 'course_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Courses
+                    </button>
+                </form>
+
+                <form action="{% url 'teacher_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Teachers
+                    </button>
+                </form>
+
+                <form action="{% url 'batch_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Batch
+                    </button>
+                </form>
+
+                <form action="{% url 'student_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Students
+                    </button>
+                </form>
+
+                <form action="{% url 'enrollment_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Enrollment
+                    </button>
+                </form>
+
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12 text-center py-4">
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#enrollModal">
+                    ADD
+                </button>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12 py-4 d-flex align-items-center gap-3">
+                <input type="text" id="search_student" placeholder="Search student...">
+
+                <select id="batchFilter">
+                    <option value="">Filter by batches</option>
+                    {% for batch in batches %}
+                    <option value="{{ batch.id }}">
+                        {{ batch.batch_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+
+        <div>
+            <div class="row">
+                <div class="col-12">
+                    <div id="enrollment-list">
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        <div class="modal fade" id="enrollModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form id="enrollmentForm" method="POST" action="{% url 'add_enrollment' %}"
+                        class="add-enrollment-form">
+                        {% csrf_token %}
+                        <div class="modal-header">
+                            <h5 class="modal-title">Enroll student</h5>
+                        </div>
+
+                        <div class="modal-body">
+                            <select name="student" class="select2-init" style="width:100%" required>
+                                <option value="" selected disabled></option>
+
+                                {% for s in students %}
+                                <option value="{{ s.id }}">{{ s.student_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="modal-body">
+                            <select name="batch" class="select2-init" style="width:100%" required>
+                                <option value="" selected disabled></option>
+                                {% for b in batches %}
+                                <option value="{{ b.id }}">{{ b.batch_name }}</option>
+                                {% endfor %}
+                            </select>
+
+                        </div>
+                        <div class="modal-footer"><button type="submit" class="btn btn-primary">Enroll</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        function loadenrollmentTable() {
+            $.ajax({
+                url: window.location.href,
+                data: {
+                    student: $("#search_student").val(),
+                    batch: $("#batchFilter").val()
+                },
+                type: "GET",
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+                success: function (response) {
+                    $("#enrollment-list").html(response);
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            loadenrollmentTable();
+        });
+
+
+        $(document).ready(function () {
+
+            
+            $('#enrollModal').on('shown.bs.modal', function () {
+
+                $('.select2-init').select2({
+                    dropdownParent: $('#enrollModal'),
+                    placeholder: "Search",
+                    allowClear: true,
+                    minimumResultsForSearch: 0
+                });
+
+            });
+
+            
+            $(document).on('select2:open', function () {
+                setTimeout(function () {
+                    document.querySelector('.select2-search__field').focus();
+                }, 100);
+            });
+
+
+          
+            $(document).on("submit", ".add-enrollment-form", function (e) {
+
+                e.preventDefault();
+
+                let form = $(this);
+
+                $.ajax({
+                    url: form.attr("action"),
+                    type: "POST",
+                    data: form.serialize(),
+                    headers: { "X-Requested-With": "XMLHttpRequest" },
+
+                    success: function (response) {
+
+                        form[0].reset();
+                        $("#enrollModal").modal("hide");
+
+                        Swal.fire(response.message);
+
+                        loadenrollmentTable();
+                    },
+
+                    error: function () {
+                        Swal.fire("Something went wrong!");
+                    }
+                });
+
+            });
+
+        });
+
+
+
+        $(document).on("submit", ".delete-enrollment-form", function (e) {
+            e.preventDefault();
+
+            if (!confirm("Are you sure you want to delete this enrollment?")) {
+                return;
+            }
+
+            let form = $(this);
+
+            $.ajax({
+                url: form.attr("action"),
+                type: "POST",
+                data: form.serialize(),
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+                success: function () {
+                    loadenrollmentTable();
+                }
+            });
+        });
+
+        let timer;
+
+        $("#search_student").on("keyup", function () {
+            clearTimeout(timer);
+
+            timer = setTimeout(function () {
+                loadenrollmentTable();
+            }, 300);
+        });
+
+        $("#batchFilter").on("change", function () {
+            loadenrollmentTable();
+        });
+
+
+
+
+    </script>
+
+
+
+
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+<!-- $(document).ready(function () {
+            $('#enrollModal').on('shown.bs.modal', function () {
+                $('.select2-init').select2({ dropdownParent: $('#enrollModal') });
+            });
+
+            $('#enrollmentForm').on('submit', function (e) {
+                e.preventDefault();
+                $.ajax({
+                    type: "POST",
+                    url: $(this).attr('action'),
+                    data: $(this).serialize(),
+                    success: function (response) { /* Handle success */ }
+                });
+            });
+        }); -->
+
+
+
+
+        <!-- // $(document).on("submit", ".add-enrollment-form", function (e) {
+        //     e.preventDefault();
+
+        //     let form = $(this);
+
+        //     console.log("Enrollment form data:", form.serialize());
+
+        //     $.ajax({
+        //         url: form.attr("action"),
+        //         type: "POST",
+        //         data: form.serialize(),
+        //         headers: { "X-Requested-With": "XMLHttpRequest" },
+
+        //         success: function (response) {
+
+        //             form[0].reset();
+        //             $("#enrollModal").modal("hide");
+
+        //             Swal.fire(response.message);
+
+
+        //             loadenrollmentTable();
+        //         },
+
+        //         error: function () {
+        //             Swal.fire("Something went wrong!");
+        //         }
+        //     });
+        // }); -->

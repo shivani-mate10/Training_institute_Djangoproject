@@ -1,0 +1,62 @@
+<table class="table table-striped table-hover table-bordered" border="1">
+    <thead class="table-dark">
+        <tr>
+            <th>Batch_id</th>
+            <th>Batch Name</th>
+            <th>Course</th>
+            <th>Start Date</th>
+            <th>Duration</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for batch in batches %}
+        <tr>
+            <td>{{ batch.id }}</td>
+            <td>{{ batch.batch_name }}</td>
+            <td>{{ batch.course.course_name }}</td>
+            <td>{{ batch.start_date }}</td>
+            <td>{{ batch.duration }}</td>
+
+            <!-- <td> -->
+            <!-- <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#editModal{{ batch.id }}">
+                    Edit
+                </button> -->
+
+            <td>
+                <button class="btn btn-warning edit-batch-btn" data-bs-toggle="modal" data-bs-target="#editModal"
+                    data-batch-id="{{ batch.id }}" data-batch-name="{{ batch.batch_name }}"
+                    data-start-date="{{ batch.start_date|date:'Y-m-d' }}" data-duration="{{ batch.duration }}"
+                    data-course-id="{{ batch.course.id }}">
+                    Edit
+                </button>
+                |
+                <form action="{% url 'delete_batch' batch.id %}" method="post" class="delete-batch-form"
+                    style="display:inline;">
+                    {% csrf_token %}
+                    <button class="btn btn-danger" type="submit">delete</button>
+                </form>
+                |
+                <button class="btn btn-info view-batch-btn" data-bs-toggle="modal" data-bs-target="#viewModal"
+                    data-batch-id="{{ batch.id }}" data-batch-name="{{ batch.batch_name }}"
+                    data-start-date="{{ batch.start_date }}" data-duration="{{ batch.duration }}"
+                    data-course-name="{{ batch.course.course_name }}" data-course-id="{{ batch.course.id }}">
+                    View
+                </button>
+                |
+                <a href="{% url 'batch_enrollments' batch.id %}" class="btn btn-success">
+                    Enrollments
+                </a>
+
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" class="text-center text-muted">
+                No batches found.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

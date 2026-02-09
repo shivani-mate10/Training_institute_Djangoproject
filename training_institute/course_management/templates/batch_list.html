@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+
+
+
+
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h1>Traning Institute</h1>
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-12 py-4 d-flex justify-content-center align-items-center gap-3">
+
+                <form action="{% url 'subject_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Subjects
+                    </button>
+                </form>
+
+                <form action="{% url 'course_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Courses
+                    </button>
+                </form>
+
+                <form action="{% url 'teacher_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Teachers
+                    </button>
+                </form>
+
+                <form action="{% url 'batch_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Batch
+                    </button>
+                </form>
+
+                <form action="{% url 'student_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Students
+                    </button>
+                </form>
+
+                <form action="{% url 'enrollment_list' %}" method="get" class="mb-0">
+                    <button class="btn btn-outline-primary" type="submit">
+                        Enrollment
+                    </button>
+                </form>
+
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12 text-center py-4">
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addbatchModal">
+                    Add Batch
+                </button>
+            </div>
+        </div>
+
+        <div>
+            <div class="row">
+                <div class="col-12">
+                    <div id="batch-list">
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- 
+        {% for batch in batches %}
+        <div class="modal fade" id="editModal{{ batch.id }}" tabindex="-1" data-bs-focus="false"
+        data-batch="{{ batch.id }}"
+         data-course="{{ batch.course.id }}">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title text-primary fw-bold">New Batch</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body bg-light">
+                        <form method="post" action="{% url 'update_batch' batch.id  %}" class="edit-batch-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="course" value="{{ batch.course.id }}">
+
+                            <div class="mb-3">
+                                <label class="form-label">Batch Name</label>
+                                <input type="text" name="batch_name" value="{{ batch.batch_name }}" class="form-control"
+                                    required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label"> Start Date</label>
+                                <input type="date" name="start_date" value="{{ batch.start_date }}" class="form-control"
+                                    required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Duration</label>
+                                <input type="text" name="duration" value="{{ batch.duration }}" class="form-control"
+                                    required>
+                            </div>
+
+
+                            <div class="mb-3">
+                                <label class="form-label">Courses</label>
+
+                                <select class="courseDropdown" name="course" id="courseDropdown" disabled>
+                                    <option value="">Select Course</option>
+
+                                    {% for course in courses %}
+                                    <option value="{{ course.id }}" 
+                                        {% if course.id == batch.course.id %} selected {% endif %}>
+                                        {{ course.course_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="subjectTeacherBox mt-3"></div>
+
+                            <button type="submit" class="btn btn-primary w-100">Update</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %} -->
+
+
+        <div class="modal fade" id="editModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title text-primary fw-bold">Edit Batch</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body bg-light">
+                        <form method="post" action="" class="edit-batch-form" id="editBatchForm">
+                            {% csrf_token %}
+                            <input type="hidden" name="id" id="editBatchId">
+                            <input type="hidden" name="course" id="editCourseId">
+
+                            <div class="mb-3">
+                                <label class="form-label">Batch Name</label>
+                                <input type="text" name="batch_name" id="editBatchName" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Start Date</label>
+                                <input type="date" name="start_date" id="editStartDate" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Duration</label>
+                                <input type="text" name="duration" id="editDuration" class="form-control" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Course</label>
+                                <select class="form-select" name="course" id="editCourseDropdown" disabled>
+                                    <option value="">Select Course</option>
+                                    {% for course in courses %}
+                                    <option value="{{ course.id }}">{{ course.course_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div id="editSubjectTeacherBox" class="mt-3"></div>
+
+                            <button type="submit" class="btn btn-primary w-100">Update</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="modal fade" id="addbatchModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title text-primary fw-bold">New Batch</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body bg-light">
+                        <form method="post" action="{% url 'add_batch' %}" class="add-batch-form">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label class="form-label">Batch Name</label>
+                                <input type="text" name="batch_name" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label"> Start Date</label>
+                                <input type="date" name="start_date" class="form-control" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Duration</label>
+                                <input type="text" name="duration" class="form-control" required>
+                            </div>
+
+
+                            <div class="mb-3">
+                                <label class="form-label">Courses</label>
+
+                                <select class="form-select" name="course" id="addCourseDropdown">
+                                    <option value="">Select Course</option>
+
+                                    {% for course in courses %}
+                                    <option value="{{ course.id }}">
+                                        {{ course.course_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div id="addSubjectTeacherBox" class="mt-3"></div>
+
+                            <button type="submit" class="btn btn-primary w-100">Save</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- <div class="modal fade" id="viewModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-primary fw-bold">Batch Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body bg-light">
+                    <div class="mb-3">
+                        <label class="form-label">Batch ID</label>
+                        <input type="text" class="form-control" id="viewBatchId" readonly>
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label class="form-label">Batch Name</label>
+                        <input type="text" class="form-control" id="viewBatchName" readonly>
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label class="form-label">Course</label>
+                        <input type="text" class="form-control" id="viewCourseName" readonly>
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label class="form-label">Start Date</label>
+                        <input type="text" class="form-control" id="viewStartDate" readonly>
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label class="form-label">Duration</label>
+                        <input type="text" class="form-control" id="viewDuration" readonly>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <h6>Subject-Teacher Mapping</h6>
+                    <div id="viewSubjectTeacherInfo" class="mt-2">
+                    </div>
+                </div>
+
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div> -->
+
+    <div class="modal fade" id="viewModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-primary fw-bold">Batch Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body bg-light">
+                    <!-- Input fields section -->
+                    <div class="mb-3">
+                        <label class="form-label">Batch ID</label>
+                        <input type="text" class="form-control" id="viewBatchId" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Batch Name</label>
+                        <input type="text" class="form-control" id="viewBatchName" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Course</label>
+                        <input type="text" class="form-control" id="viewCourseName" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Start Date</label>
+                        <input type="text" class="form-control" id="viewStartDate" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Duration</label>
+                        <input type="text" class="form-control" id="viewDuration" readonly>
+                    </div>
+
+
+                    <div class="mt-4">
+                        <h6>Subject-Teacher Mapping</h6>
+                        <div id="viewSubjectTeacherInfo" class="mt-2">
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        function loadbatchTable() {
+            $.ajax({
+                url: window.location.href,
+                type: "GET",
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+                success: function (response) {
+                    $("#batch-list").html(response);
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            loadbatchTable();
+        });
+
+
+
+        $(document).on("submit", ".add-batch-form", function (e) {
+            e.preventDefault();
+
+            let form = $(this);
+
+            console.log("Form data being sent:", form.serialize()); // Add this line
+
+
+            $.ajax({
+                url: form.attr("action"),
+                type: "POST",
+                data: form.serialize(),
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+                success: function () {
+                    form[0].reset();
+                    $(".modal").modal("hide");
+                    Swal.fire("Batch added succesfully!");
+                    loadbatchTable();
+                }
+
+
+            });
+        });
+
+        $(document).on("submit", ".delete-batch-form", function (e) {
+            e.preventDefault();
+
+            if (!confirm("Are you sure you want to delete this batch?")) {
+                return;
+            }
+
+            let form = $(this);
+
+            $.ajax({
+                url: form.attr("action"),
+                type: "POST",
+                data: form.serialize(),
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+                success: function () {
+                    loadbatchTable();
+                }
+            });
+        });
+
+
+
+        $("#addCourseDropdown").change(function () {
+
+            let courseId = $(this).val();
+
+            $("#addSubjectTeacherBox").html("<p>Loading subjects...</p>");
+
+            $.ajax({
+                url: "{% url 'subject_teacher_list' %}",
+                type: "GET",
+                data: {
+                    course_id: courseId
+                },
+
+                success: function (response) {
+
+                    let html = "";
+
+                    response.subjects.forEach(function (sub) {
+
+                        html += `
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            ${sub.name}
+                        </label>
+
+                       
+                        <select class="form-select"
+                                name="teacher_${sub.id}">
+                            <option value="">Select Teacher</option>
+                `;
+
+                        sub.teachers.forEach(function (t) {
+                            html += `
+                        <option value="${t.id}">
+                            ${t.name}
+                        </option>
+                    `;
+                        });
+
+                        html += `
+                        </select>
+                    </div>
+                `;
+                    });
+
+                    $("#addSubjectTeacherBox").html(html);
+                }
+            });
+
+        });
+
+
+
+        $(document).on("click", ".edit-batch-btn", function () {
+
+            const batchId = $(this).data("batch-id");
+            const batchName = $(this).data("batch-name");
+            const startDate = $(this).data("start-date");
+            const duration = $(this).data("duration");
+            const courseId = $(this).data("course-id");
+
+
+            $("#editBatchId").val(batchId);
+            $("#editBatchName").val(batchName);
+            $("#editStartDate").val(startDate);
+            $("#editDuration").val(duration);
+            $("#editCourseId").val(courseId);
+            $("#editCourseDropdown").val(courseId);
+
+
+            $("#editBatchForm").attr("action", `/batch/update/${batchId}`);
+
+
+            $("#editSubjectTeacherBox").html("<p>Loading subjects...</p>");
+
+
+            $.ajax({
+                url: "{% url 'subject_teacher_list' %}",
+                type: "GET",
+                data: {
+                    course_id: courseId,
+                    batch_id: batchId
+                },
+                success: function (response) {
+                    let html = "";
+
+                    response.subjects.forEach(function (sub) {
+                        html += `
+                <div class="mb-3">
+                    <label class="fw-bold">${sub.name}</label>
+                    <select class="form-select" name="teacher_${sub.id}">
+                        <option value="">Select Teacher</option>
+                `;
+
+                        sub.teachers.forEach(function (t) {
+                            let selected = (t.id == sub.selected_teacher) ? "selected" : "";
+                            html += `<option value="${t.id}" ${selected}>${t.name}</option>`;
+                        });
+
+                        html += `</select></div>`;
+                    });
+
+                    $("#editSubjectTeacherBox").html(html);
+                }
+            });
+        });
+
+
+        $(document).on("submit", "#editBatchForm", function (e) {
+            e.preventDefault();
+
+            let form = $(this);
+
+            $.ajax({
+                url: form.attr("action"),
+                type: "POST",
+                data: form.serialize(),
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+                success: function () {
+                    $("#editModal").modal("hide");
+                    Swal.fire("Batch updated successfully!");
+                    loadbatchTable();
+                }
+            });
+        });
+
+        $(document).on("click", ".view-batch-btn", function () {
+            const batchId = $(this).data("batch-id");
+            const batchName = $(this).data("batch-name");
+            const courseName = $(this).data("course-name");
+            const startDate = $(this).data("start-date");
+            const duration = $(this).data("duration");
+
+
+            $("#viewBatchId").val(batchId);
+            $("#viewBatchName").val(batchName);
+            $("#viewCourseName").val(courseName);
+            $("#viewStartDate").val(startDate);
+            $("#viewDuration").val(duration);
+
+
+            $("#viewSubjectTeacherInfo").html("<p>Loading subject-teacher info...</p>");
+
+
+            const courseId = $(this).data("course-id");
+
+            $.ajax({
+                url: "{% url 'subject_teacher_list' %}",
+                type: "GET",
+                data: {
+                    course_id: courseId,
+                    batch_id: batchId
+                },
+                success: function (response) {
+                    let html = "";
+
+                    if (response.subjects && response.subjects.length > 0) {
+                        html = "<ul class='list-group'>";
+
+                        response.subjects.forEach(function (sub) {
+                            let teacherName = "Not assigned";
+
+
+                            sub.teachers.forEach(function (t) {
+                                if (t.id == sub.selected_teacher) {
+                                    teacherName = t.name;
+                                }
+                            });
+
+                            html += `
+                    <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Subject:</strong>
+                                <p class="mb-0">${sub.name}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Teacher:</strong>
+                                <p class="mb-0">
+                                    <span>${teacherName}</span>
+                                </p>
+                            </div>
+                        </div>
+                    </li>
+                    `;
+                        });
+
+                        html += "</ul>";
+                    } else {
+                        html = "<p class='text-muted'>No subjects assigned to this course.</p>";
+                    }
+
+                    $("#viewSubjectTeacherInfo").html(html);
+                },
+                error: function () {
+                    $("#viewSubjectTeacherInfo").html("<p class='text-danger'>Failed to load subject-teacher info.</p>");
+                }
+            });
+        });
+
+    </script>
+
+</body>
+
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- // $(document).on("submit", ".edit-batch-form", function (e) {
+        //     e.preventDefault();
+
+        //     let form = $(this);
+
+        //     $.ajax({
+        //         url: form.attr("action"),
+        //         type: "POST",
+        //         data: form.serialize(),
+        //         headers: { "X-Requested-With": "XMLHttpRequest" },
+        //         success: function () {
+        //             $(".modal").modal("hide");
+        //             Swal.fire("Batch updated succesfully!")
+        //             loadbatchTable();
+        //         }
+        //     });
+        // }); -->
+
+
+
+
+<!--         
+        // $(document).on("shown.bs.modal", "[id^='editModal']", function () {
+
+        //     let modal = $(this);
+
+        //     let batchId = modal.data("batch");
+        //     let courseId = modal.data("course");
+
+        //     let box = modal.find(".subjectTeacherBox");
+
+        //     box.html("<p>Loading subjects...</p>");
+
+        //     $.ajax({
+        //         url: "{% url 'subject_teacher_list' %}",
+        //         type: "GET",
+        //         data: {
+        //             course_id: courseId,
+        //             batch_id: batchId
+        //         },
+        //         success: function (response) {
+
+        //             let html = "";
+
+        //             response.subjects.forEach(function (sub) {
+
+        //                 html += `
+        //         <div class="mb-3">
+        //             <label class="fw-bold">${sub.name}</label>
+
+        //             <select class="form-select"
+        //                     name="teacher_${sub.id}">
+        //                 <option value="">Select Teacher</option>
+        //         `;
+
+        //                 sub.teachers.forEach(function (t) {
+
+        //                     let selected =
+        //                         (t.id == sub.selected_teacher) ? "selected" : "";
+
+        //                     html += `
+        //                 <option value="${t.id}" ${selected}>
+        //                     ${t.name}
+        //                 </option>
+        //             `;
+        //                 });
+
+        //                 html += `
+        //             </select>
+        //         </div>
+        //         `;
+        //             });
+
+        //             box.html(html);
+        //         }
+        //     });
+
+        // }); -->
+
+
+<!-- <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>${sub.name}</span>
+                        <span class="badge bg-primary rounded-pill">${teacherName}</span>
+                    </li> -->
